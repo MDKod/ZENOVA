@@ -46,9 +46,12 @@ Projenin temel hedefi, SQL Server üzerinde veri modelleme, ilişkisel veritaban
 
 ### 🔍 SQL Query Operations
 - SELECT ile veri listeleme
-- INNER JOIN ile ilişkili tabloları birleştirme
+- INNER JOIN ve çoklu JOIN ile ilişkili tabloları birleştirme
+- LEFT JOIN ile kategori bazında ürün analizi
 - GROUP BY ile gruplandırma
 - COUNT() ve SUM() ile toplama işlemleri
+- ORDER BY ile sonuçları sıralama
+- DATEDIFF() ve GETDATE() ile tarih hesaplamaları
 - Subquery ile alt sorgular oluşturma
 
 ### 📊 Reporting & Views
@@ -113,6 +116,9 @@ Projede aşağıdaki SQL özellikleri uygulanmıştır:
 | COUNT() | Kayıt sayısını hesaplama |
 | SUM() | Toplam tutar hesaplama |
 | Subquery | Alt sorgu çalıştırma |
+| LEFT JOIN | Eşleşmeyen kayıtları da listeleme |
+| DATEDIFF() / GETDATE() | Tarih farkı hesaplama |
+| ORDER BY | Sonuçları sıralama |
 | CREATE OR ALTER VIEW | View oluşturma ve güncelleme |
 | CHECK | Veri kısıtlamaları oluşturma |
 
@@ -120,14 +126,12 @@ Projede aşağıdaki SQL özellikleri uygulanmıştır:
 
 Sipariş raporlaması için oluşturulan `vw_SiparisOzet` view'i aşağıdaki bilgileri bir araya getirir:
 
-- OrderID
-- OrderDate
-- OrderStatus
 - CustomerName
-- Email
-- TotalAmount
+- OrderDate
+- ProductName
+- Quantity
 
-Bu yapı sayesinde sipariş ve müşteri bilgileri tek bir sorgu üzerinden görüntülenebilir.
+Bu yapı sayesinde müşteri, sipariş, ürün ve miktar bilgileri tek bir sorgu üzerinden görüntülenebilir.
 
 ## 📈 Veri Seti
 
@@ -153,6 +157,8 @@ NovaStoreDB/
 ├── 04_Queries.sql
 ├── 05_Views.sql
 ├── 06_AddOrders.sql
+├── ZENOVA_FullDatabase.sql
+├── NovaStoreDB.bacpac
 │
 ├── README.md
 │
@@ -174,6 +180,8 @@ NovaStoreDB/
 | 04_Queries.sql | SQL sorgularını içerir. |
 | 05_Views.sql | Sipariş özetleme view'ini oluşturur. |
 | 06_AddOrders.sql | Dört ek sipariş ve detaylarını ekler. |
+| ZENOVA_FullDatabase.sql | Veritabanının bütünleşik SQL kurulum dosyasıdır. |
+| NovaStoreDB.bacpac | Veritabanı şemasını ve verilerini içeren dışa aktarım dosyasıdır. |
 
 ## ⚙️ Kurulum ve Çalıştırma
 
@@ -207,11 +215,17 @@ Dosyalar aşağıdaki sırayla uygulanır:
 1. `01_CreateDatabase.sql`
 2. `02_CreateTables.sql`
 3. `03_InsertData.sql`
-4. `04_Queries.sql`
-5. `06_AddOrders.sql`
+4. `06_AddOrders.sql`
+5. `04_Queries.sql`
 6. `05_Views.sql`
 
 **Önemli:** `06_AddOrders.sql` dosyası dört ek sipariş oluşturur. Aynı veritabanında tekrar çalıştırılması yeni kayıtlar ekleyeceğinden yalnızca bir kez uygulanmalıdır.
+
+### 4. Veritabanı Dışa Aktarımı
+
+`NovaStoreDB.bacpac` dosyası Microsoft SqlPackage kullanılarak oluşturulmuştur. Bu dosya veritabanının şemasını ve verilerini birlikte içerir.
+
+**Yedekleme notu:** Kullanılan Azure SQL Database uyumlu Docker ortamı klasik `BACKUP DATABASE` komutunu desteklemediğinden `.bak` yerine BACPAC dışa aktarımı alınmıştır. BACPAC, veritabanının başka bir SQL ortamına aktarılmasını sağlayan taşınabilir bir veri paketidir.
 
 ## 📸 Proje Ekran Görüntüleri
 
@@ -248,8 +262,13 @@ Proje tamamlanırken aşağıdaki kontroller gerçekleştirilmiştir:
 - [x] Beş tablonun oluşturulması
 - [x] Primary Key ve Foreign Key ilişkilerinin kontrol edilmesi
 - [x] Örnek verilerin eklenmesi
-- [x] SQL JOIN sorgularının çalıştırılması
-- [x] GROUP BY ve Subquery işlemlerinin çalıştırılması
+- [x] SQL JOIN ve çoklu JOIN sorgularının çalıştırılması
+- [x] LEFT JOIN ile kategori analizinin yapılması
+- [x] GROUP BY, COUNT ve SUM işlemlerinin çalıştırılması
+- [x] DATEDIFF ve GETDATE işlemlerinin çalıştırılması
+- [x] Subquery işleminin çalıştırılması
+- [x] SQL sorgularının hatasız çalıştığının doğrulanması
+- [x] BACPAC dışa aktarımının tamamlanması
 - [x] `vw_SiparisOzet` view'inin oluşturulması
 - [x] Toplam 10 sipariş kaydının doğrulanması
 - [x] Toplam 11 sipariş detayının doğrulanması

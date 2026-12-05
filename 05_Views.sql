@@ -2,23 +2,27 @@
 USE NovaStoreDB;
 GO
 
--- ORDER SUMMARY VIEW
+-- ORDER DETAIL VIEW
+-- Customer Name, Order Date, Product Name and Quantity
 
-CREATE OR ALTER VIEW vw_SiparisOzet
+CREATE OR ALTER VIEW dbo.vw_SiparisOzet
 AS
 SELECT
-    o.OrderID,
-    o.OrderDate,
-    o.OrderStatus,
     c.FirstName + ' ' + c.LastName AS CustomerName,
-    c.Email,
-    o.TotalAmount
+    o.OrderDate,
+    p.ProductName,
+    od.Quantity
 FROM Orders o
 INNER JOIN Customers c
-    ON o.CustomerID = c.CustomerID;
+    ON o.CustomerID = c.CustomerID
+INNER JOIN OrderDetails od
+    ON o.OrderID = od.OrderID
+INNER JOIN Products p
+    ON od.ProductID = p.ProductID;
 GO
 
--- DISPLAY ORDER SUMMARY
+-- DISPLAY ORDER DETAILS
 
-SELECT * FROM vw_SiparisOzet;
+SELECT *
+FROM dbo.vw_SiparisOzet;
 GO

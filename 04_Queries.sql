@@ -28,13 +28,25 @@ INNER JOIN Categories c
 GO
 
 -- =============================================
--- 3. CUSTOMERS AND THEIR ORDERS (INNER JOIN)
+-- 3. PRODUCTS WITH STOCK BELOW 20
+-- =============================================
+
+SELECT
+    ProductID,
+    ProductName,
+    Stock
+FROM Products
+WHERE Stock < 20
+ORDER BY Stock DESC;
+GO
+
+-- =============================================
+-- 4. CUSTOMERS AND ORDER TOTALS (INNER JOIN)
 -- =============================================
 
 SELECT
     c.FirstName,
     c.LastName,
-    o.OrderID,
     o.OrderDate,
     o.TotalAmount
 FROM Customers c
@@ -43,24 +55,70 @@ INNER JOIN Orders o
 GO
 
 -- =============================================
--- 4. SALES SUMMARY BY CUSTOMER (GROUP BY)
+-- 5. CUSTOMER PURCHASE DETAILS (MULTI-TABLE JOIN)
 -- =============================================
 
 SELECT
     c.FirstName,
     c.LastName,
-    COUNT(o.OrderID) AS TotalOrders,
-    SUM(o.TotalAmount) AS TotalSpent
+    p.ProductName,
+    od.UnitPrice,
+    cat.CategoryName
+FROM Customers c
+INNER JOIN Orders o
+    ON c.CustomerID = o.CustomerID
+INNER JOIN OrderDetails od
+    ON o.OrderID = od.OrderID
+INNER JOIN Products p
+    ON od.ProductID = p.ProductID
+INNER JOIN Categories cat
+    ON p.CategoryID = cat.CategoryID;
+GO
+
+-- =============================================
+-- 6. PRODUCT COUNT BY CATEGORY (LEFT JOIN)
+-- =============================================
+
+SELECT
+    cat.CategoryName,
+    COUNT(p.ProductID) AS ProductCount
+FROM Categories cat
+LEFT JOIN Products p
+    ON cat.CategoryID = p.CategoryID
+GROUP BY cat.CategoryName;
+GO
+
+-- =============================================
+-- 7. CUSTOMER REVENUE SUMMARY
+-- =============================================
+
+SELECT
+    c.FirstName,
+    c.LastName,
+    SUM(o.TotalAmount) AS TotalRevenue
 FROM Customers c
 INNER JOIN Orders o
     ON c.CustomerID = o.CustomerID
 GROUP BY
+    c.CustomerID,
     c.FirstName,
-    c.LastName;
+    c.LastName
+ORDER BY TotalRevenue DESC;
 GO
 
 -- =============================================
--- 5. PRODUCTS ABOVE AVERAGE PRICE (SUBQUERY)
+-- 8. DAYS SINCE EACH ORDER
+-- =============================================
+
+SELECT
+    OrderID,
+    OrderDate,
+    DATEDIFF(DAY, OrderDate, GETDATE()) AS DaysSinceOrder
+FROM Orders;
+GO
+
+-- =============================================
+-- 9. PRODUCTS ABOVE AVERAGE PRICE (SUBQUERY)
 -- =============================================
 
 SELECT
